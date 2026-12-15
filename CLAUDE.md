@@ -225,12 +225,35 @@ adb logcat | grep -i -e "MainActivity" -e "temp" -e "monitor"
 | **Polling 2-5s** | Balance batería/red vs latencia; pausable para ahorrar recursos |
 | **Connection: close** | Android 4.x `HttpURLConnection` tiene bugs con keep-alive contra servidores locales |
 
-### Extensiones futuras (documentadas en README)
-1. **Autenticación**: Implementar header `X-Monitor-Token` en app (añadir campo UI + envío en `executeHttp`)
-2. **Métricas extra**: Ventiladores (RPM), voltajes, uso CPU/GPU → ya vienen en `sensors[]`
-3. **Notificación persistente**: `NotificationCompat` + `startForeground` para polling con pantalla apagada
-4. **Discovery automático**: UDP broadcast/mDNS para encontrar PC sin teclear IP
-5. **Gráficas históricas**: `ArrayList` circular en memoria + `Canvas` simple (sin librerías)
+### Extensiones futuras (estado actual en README)
+
+#### ✅ YA IMPLEMENTADAS
+1. **Métricas extra**: Ventiladores (RPM), voltajes, uso CPU/GPU/RAM → `API.py` + tab `FansUsage` en app
+2. **Control de energía PC**: Sleep, Hibernate, Restart, Shutdown, Cancel, WOL → `API.py` `/api/power` + tab `Power`
+3. **Control input remoto**: Touchpad, mouse clicks, hotkeys (Ctrl+C, Alt+Tab, etc.), text input → `API.py` `/api/input` + tab `Input`
+4. **Tabs navegación**: 4 tabs (Temps, FansUsage, Power, Input) con drawables selector
+4. **Autenticación token (backend)**: Header `X-Monitor-Token` validado en `API.py` (_is_authorized)
+
+#### 🔄 EN PROGRESO / PARCIAL
+5. **Autenticación token (frontend)**: Falta UI en app (campo token + envío header en `executeHttp`)
+6. **Wake-on-LAN real**: UI lista en app; falta implementar magic packet en `execute_power_action("wol")`
+
+#### 📋 PENDIENTES (futuras reales)
+7. **Notificación persistente**: `NotificationCompat` + `startForeground` para polling con pantalla apagada
+8. **Discovery automático**: UDP broadcast/mDNS para encontrar PC sin teclear IP
+9. **Gráficas históricas**: `ArrayList` circular en memoria + `Canvas` simple (sin librerías)
+10. **Configuración token en UI**: Campo para `MONITOR_TOKEN` + toggle "Usar autenticación"
+
+#### 💡 IDEAS NUEVAS (eval pending)
+- Modo "Kiosk" / Launcher para tablet dedicada
+- Widget pantalla de bloqueo (AppWidgetProvider)
+- Comandos personalizables via JSON en SharedPreferences
+- Exportar logs CSV a Downloads/
+- MQTT bridge para Home Assistant / Node-RED
+- TLS/HTTPS local con cert auto-firmado
+- Soporte multi-PC (dropdown agentes guardados)
+- Vibración háptica en touchpad/botones
+- Accesibilidad TalkBack (contentDescription)
 
 ### Troubleshooting común
 | Síntoma | Causa | Solución |
