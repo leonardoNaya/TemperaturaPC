@@ -31,6 +31,9 @@ Android/*.log
 Android/*.apk
 *.apk
 
+# LibreHardwareMonitor - binarios de terceros (no subir)
+LibreHardwareMonitor/
+
 # OS
 Thumbs.db
 .DS_Store
