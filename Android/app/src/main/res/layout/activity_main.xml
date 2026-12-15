@@ -1,0 +1,686 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#121417"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingLeft="16dp"
+        android:paddingTop="16dp"
+        android:paddingRight="16dp"
+        android:paddingBottom="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Monitor de Temperaturas PC"
+            android:textColor="#F1F5F9"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="12dp"
+            android:text="Estado: esperando primera lectura"
+            android:textColor="#94A3B8"
+            android:textSize="15sp" />
+
+        <!-- Configuracion de red local -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/etHost"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="2"
+                android:background="#1E242B"
+                android:hint="IP PC (ej. 192.168.1.50)"
+                android:inputType="textUri"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
+                android:singleLine="true"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#64748B"
+                android:textSize="16sp" />
+
+            <EditText
+                android:id="@+id/etPort"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_marginLeft="8dp"
+                android:layout_weight="1"
+                android:background="#1E242B"
+                android:hint="Puerto"
+                android:inputType="number"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
+                android:singleLine="true"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#64748B"
+                android:textSize="16sp" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnSaveConfig"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:text="Guardar IP y puerto"
+            android:textSize="16sp" />
+
+        <!-- Tab bar para cambiar vistas -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal"
+            android:background="#1B2026"
+            android:padding="4dp">
+
+            <Button
+                android:id="@+id/tabTemps"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:text="🌡️ Temps"
+                android:textSize="13sp"
+                android:background="@drawable/tab_selector"
+                android:textColor="@drawable/tab_text_selector" />
+
+            <Button
+                android:id="@+id/tabFansUsage"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:text="💨 Ventiladores/Uso"
+                android:textSize="13sp"
+                android:background="@drawable/tab_selector"
+                android:textColor="@drawable/tab_text_selector" />
+
+            <Button
+                android:id="@+id/tabPower"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:text="⚡ Energía"
+                android:textSize="13sp"
+                android:background="@drawable/tab_selector"
+                android:textColor="@drawable/tab_text_selector" />
+
+            <Button
+                android:id="@+id/tabInput"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:text="🖱️ Touchpad"
+                android:textSize="13sp"
+                android:background="@drawable/tab_selector"
+                android:textColor="@drawable/tab_text_selector" />
+        </LinearLayout>
+
+        <!-- Controles principales (siempre visibles) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnRefresh"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:text="Refrescar"
+                android:textSize="16sp" />
+
+            <Button
+                android:id="@+id/btnToggleAuto"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_marginLeft="8dp"
+                android:layout_weight="1"
+                android:text="Pausar (3s)"
+                android:textSize="16sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnInterval"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:text="Intervalo: 3 s"
+                android:textSize="15sp" />
+
+            <Button
+                android:id="@+id/btnRemoteAction"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_marginLeft="8dp"
+                android:layout_weight="1"
+                android:text="Ping / Forzar PC"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <!-- VISTA 1: Temperaturas principales -->
+        <LinearLayout
+            android:id="@+id/viewTemps"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="#1B2026"
+            android:orientation="vertical"
+            android:paddingLeft="16dp"
+            android:paddingTop="14dp"
+            android:paddingRight="16dp"
+            android:paddingBottom="14dp"
+            android:visibility="visible">
+
+            <TextView
+                android:id="@+id/tvCpuTemp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="CPU: -- °C"
+                android:textColor="#E2E8F0"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvGpuTemp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="GPU: -- °C"
+                android:textColor="#E2E8F0"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvDiskTemp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="Disco: -- °C"
+                android:textColor="#CBD5E1"
+                android:textSize="22sp" />
+
+            <TextView
+                android:id="@+id/tvMoboTemp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Placa madre: -- °C"
+                android:textColor="#CBD5E1"
+                android:textSize="22sp" />
+        </LinearLayout>
+
+        <!-- VISTA 2: Ventiladores, Uso %, Voltajes -->
+        <LinearLayout
+            android:id="@+id/viewFansUsage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="#1B2026"
+            android:orientation="vertical"
+            android:paddingLeft="16dp"
+            android:paddingTop="14dp"
+            android:paddingRight="16dp"
+            android:paddingBottom="14dp"
+            android:gravity="center"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="VENTILADORES"
+                android:textColor="#4ADE80"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvCpuFan"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="CPU Fan: -- RPM"
+                android:textColor="#E2E8F0"
+                android:textSize="20sp" />
+
+            <TextView
+                android:id="@+id/tvGpuFan"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="GPU Fan: -- RPM"
+                android:textColor="#E2E8F0"
+                android:textSize="20sp" />
+
+            <TextView
+                android:id="@+id/tvSysFan"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Sistema Fan: -- RPM"
+                android:textColor="#CBD5E1"
+                android:textSize="20sp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="8dp"
+                android:background="#33383F" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="USO %"
+                android:textColor="#FBBF24"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvCpuUsage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="CPU: -- %"
+                android:textColor="#E2E8F0"
+                android:textSize="20sp" />
+
+            <TextView
+                android:id="@+id/tvGpuUsage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="GPU: -- %"
+                android:textColor="#E2E8F0"
+                android:textSize="20sp" />
+
+            <TextView
+                android:id="@+id/tvMemUsage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="RAM: -- %"
+                android:textColor="#CBD5E1"
+                android:textSize="20sp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="8dp"
+                android:background="#33383F" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="VOLTAJES"
+                android:textColor="#60A5FA"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvCpuVoltage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="CPU Vcore: -- V"
+                android:textColor="#E2E8F0"
+                android:textSize="20sp" />
+
+            <TextView
+                android:id="@+id/tvGpuVoltage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="GPU Vcore: -- V"
+                android:textColor="#CBD5E1"
+                android:textSize="20sp" />
+        </LinearLayout>
+
+        <!-- VISTA 3: Controles de energía -->
+        <LinearLayout
+            android:id="@+id/viewPower"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="#1B2026"
+            android:orientation="vertical"
+            android:paddingLeft="16dp"
+            android:paddingTop="14dp"
+            android:paddingRight="16dp"
+            android:paddingBottom="14dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="CONTROL DE ENERGÍA PC"
+                android:textColor="#F87171"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:gravity="center" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="12dp"
+                android:text="⚠️ Acciones irreversibles. Úsalo con cuidado."
+                android:textColor="#FBBF24"
+                android:textSize="12sp"
+                android:gravity="center" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginBottom="8dp">
+
+                <Button
+                    android:id="@+id/btnSleep"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_weight="1"
+                    android:text="💤 Suspender"
+                    android:textSize="15sp"
+                    android:background="#3B4252" />
+
+                <Button
+                    android:id="@+id/btnHibernate"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_marginLeft="8dp"
+                    android:layout_weight="1"
+                    android:text="💾 Hibernar"
+                    android:textSize="15sp"
+                    android:background="#3B4252" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginBottom="8dp">
+
+                <Button
+                    android:id="@+id/btnRestart"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_weight="1"
+                    android:text="🔄 Reiniciar (10s)"
+                    android:textSize="15sp"
+                    android:background="#4A4438" />
+
+                <Button
+                    android:id="@+id/btnShutdown"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_marginLeft="8dp"
+                    android:layout_weight="1"
+                    android:text="⏻ Apagar (10s)"
+                    android:textSize="15sp"
+                    android:background="#5A2D2D" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnCancelShutdown"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="8dp"
+                android:text="❌ Cancelar apagado/reinicio"
+                android:textSize="15sp"
+                android:background="#3B4252" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="8dp"
+                android:background="#33383F" />
+
+            <Button
+                android:id="@+id/btnWakeOnLan"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:text="📡 Wake-on-LAN (encender PC)"
+                android:textSize="15sp"
+                android:background="#2D4A3E" />
+        </LinearLayout>
+
+        <!-- VISTA 4: Touchpad / Teclado virtual -->
+        <LinearLayout
+            android:id="@+id/viewInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="#1B2026"
+            android:orientation="vertical"
+            android:paddingLeft="16dp"
+            android:paddingTop="14dp"
+            android:paddingRight="16dp"
+            android:paddingBottom="14dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="TOUCHPAD / TECLADO REMOTO"
+                android:textColor="#60A5FA"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:gravity="center" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="12dp"
+                android:text="Arrastra en el área gris para mover el ratón. Botones abajo para click."
+                android:textColor="#94A3B8"
+                android:textSize="13sp"
+                android:gravity="center" />
+
+            <!-- Área touchpad -->
+            <View
+                android:id="@+id/touchpadArea"
+                android:layout_width="match_parent"
+                android:layout_height="200dp"
+                android:layout_marginBottom="12dp"
+                android:background="#2D343C" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginBottom="8dp">
+
+                <Button
+                    android:id="@+id/btnMouseLeft"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_weight="1"
+                    android:text="👆 Click Izq"
+                    android:textSize="15sp"
+                    android:background="#3B4252" />
+
+                <Button
+                    android:id="@+id/btnMouseRight"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_marginLeft="8dp"
+                    android:layout_weight="1"
+                    android:text="👆 Click Der"
+                    android:textSize="15sp"
+                    android:background="#3B4252" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="8dp"
+                android:background="#33383F" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="TECLAS RÁPIDAS"
+                android:textColor="#FBBF24"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:layout_marginBottom="8dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginBottom="8dp">
+
+                <Button
+                    android:id="@+id/btnKeyCtrlC"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:text="Ctrl+C"
+                    android:textSize="13sp"
+                    android:background="#3B4252" />
+
+                <Button
+                    android:id="@+id/btnKeyCtrlV"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginLeft="8dp"
+                    android:layout_weight="1"
+                    android:text="Ctrl+V"
+                    android:textSize="13sp"
+                    android:background="#3B4252" />
+
+                <Button
+                    android:id="@+id/btnKeyEnter"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginLeft="8dp"
+                    android:layout_weight="1"
+                    android:text="Enter"
+                    android:textSize="13sp"
+                    android:background="#3B4252" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginBottom="8dp">
+
+                <Button
+                    android:id="@+id/btnKeyAltTab"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:text="Alt+Tab"
+                    android:textSize="13sp"
+                    android:background="#3B4252" />
+
+                <Button
+                    android:id="@+id/btnKeyWin"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginLeft="8dp"
+                    android:layout_weight="1"
+                    android:text="⊞ Win"
+                    android:textSize="13sp"
+                    android:background="#3B4252" />
+
+                <Button
+                    android:id="@+id/btnKeyEsc"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginLeft="8dp"
+                    android:layout_weight="1"
+                    android:text="Esc"
+                    android:textSize="13sp"
+                    android:background="#3B4252" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginBottom="8dp">
+
+                <Button
+                    android:id="@+id/btnKeyCtrlAltDel"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:text="Ctrl+Alt+Del"
+                    android:textSize="12sp"
+                    android:background="#5A2D2D" />
+
+                <Button
+                    android:id="@+id/btnKeyTaskMgr"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginLeft="8dp"
+                    android:layout_weight="1"
+                    android:text="Admin Tareas"
+                    android:textSize="12sp"
+                    android:background="#5A2D2D" />
+            </LinearLayout>
+
+            <EditText
+                android:id="@+id/etTextInput"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="12dp"
+                android:background="#1E242B"
+                android:hint="Texto para enviar al PC..."
+                android:inputType="text"
+                android:paddingLeft="12dp"
+                android:paddingRight="12dp"
+                android:singleLine="true"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#64748B"
+                android:textSize="16sp" />
+
+            <Button
+                android:id="@+id/btnSendText"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="8dp"
+                android:text="📝 Enviar texto"
+                android:textSize="15sp"
+                android:background="#2D4A3E" />
+        </LinearLayout>
+
+        <!-- Detalles comunes (siempre al final) -->
+        <TextView
+            android:id="@+id/tvDetails"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="Host: --\nOrigen: --"
+            android:textColor="#94A3B8"
+            android:textSize="14sp" />
+
+    </LinearLayout>
+</ScrollView>

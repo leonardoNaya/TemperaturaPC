@@ -1,0 +1,52 @@
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+.env
+.venv
+venv/
+ENV/
+
+# Android
+Android/.gradle/
+Android/.idea/
+Android/.settings/
+Android/app/.settings/
+Android/app/build/
+Android/app/.cxx/
+Android/*.iml
+Android/app/*.iml
+Android/local.properties
+Android/gradle-temp/
+Android/*.log
+Android/*.apk
+*.apk
+
+# OS
+Thumbs.db
+.DS_Store
+Desktop.ini
+
+# Build outputs
+*.apk
+*.aab
+*.apks
+
+# Credentials / secrets
+*.keystore
+*.jks
+*.properties
+!Android/gradle.properties
+!Android/app/proguard-rules.pro
+
+# Logs
+*.log

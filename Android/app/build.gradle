@@ -1,0 +1,43 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace 'com.local.pctempmonitor'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.local.pctempmonitor"
+        minSdk 17
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+
+        // Importante para Android 4.x: usa Jack/desugaring legacy si necesitas lambdas,
+        // pero este proyecto usa solo Java 8 compatible (Anonymous classes), así que no hace falta.
+        // minSdk 17 soporta Java 8 bytecode (desugaring automático en AGP 8+).
+        // targetSdk 34 requerido para instalar en Android 14+ (S23+), compatible con minSdk 17.
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            minifyEnabled false
+            debuggable true
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    // Evita warnings de namespace en AGP 8+
+    namespace 'com.local.pctempmonitor'
+}
+
+dependencies {
+    // Solo librerías del framework Android (org.json, java.util.concurrent, etc.)
+    // No hay dependencias externas para mantener la APK < 3 MB y compatible con 1 GB RAM.
+}

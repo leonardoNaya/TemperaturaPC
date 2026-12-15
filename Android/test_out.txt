@@ -1,0 +1,8 @@
+﻿cmd.exe : "build_and_install.bat" no se reconoce como un comando interno o externo,
+En línea: 1 Carácter: 47
++ ... TemperaturaPC\Android'; & cmd /c 'build_and_install.bat' *>&1 | Out-F ...
++                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ("build_and_inst...erno o externo,:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+programa o archivo por lotes ejecutable.
